@@ -1,0 +1,58 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=0.68in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\definecolor{headingblue}{HTML}{174778}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\sectiontitle}[1]{\par\addvspace{5pt}{\normalsize\bfseries #1}\par\nobreak}
+\begin{document}
+\begin{center}
+  {\large\bfseries [MH6832] Reinforcement Learning for Finance}\par
+  {\Large\bfseries\color{headingblue}Assignment 1: Portfolio optimization in a binomial market}\par
+  Individual assignment report
+\end{center}
+\textbf{Full name}\quad SONG JIAYANG\hfill
+\textbf{Matriculation number}\quad G2603168J
+
+\sectiontitle{Market and wealth grid}
+I use $d=10$ independent stocks with $p_i=.40+.02i$, up return $r_i^+=.16-.01i$, and down return $r_i^-=-.105+.005i$ for $i=1,\ldots,10$. The wealth grid is $G=\{40,45,\ldots,155\}$, with $L=40$, $x_0=100$, $H=160$, $\alpha=.02$ and $\gamma=.95$. Six $\$40$ portfolios are available: P1--P4 invest all $40$ in stocks 1--4 respectively; P5 invests $20$ each in stocks 1 and 2; P6 invests $20$ each in stocks 5 and 6. All are feasible at every grid state. P4 has $E[a\cdot Z]=.536$ and variance $16.7831$, while P5 has mean $.268$ and variance $11.5330$, illustrating higher expected return with higher risk. High is reachable: repeatedly selecting P1 and obtaining stock 1\textquotesingle s up outcome increases wealth by $6$ before projection, so a sufficiently long all-up sequence reaches $H$ with positive probability. All $2^{10}=1,024$ weekly outcomes are enumerated exactly in Tasks 1--2.
+
+\sectiontitle{Task 1. Value iteration}
+\begin{center}\includegraphics[width=.74\linewidth,height=.16\textheight,keepaspectratio]{value_iteration.pdf}\end{center}
+\textbf{Figure 1.} $v_k(x_0)$ by sweep. With $\eta=10^{-10}$, convergence occurs after 406 sweeps; $v^*(x_0)=16.1648475745$ and the greedy portfolio is P3 ($\$40$ in stock 3).
+
+\sectiontitle{Task 2. Policy iteration}
+\begin{center}\includegraphics[width=.74\linewidth,height=.16\textheight,keepaspectratio]{policy_iteration.pdf}\end{center}
+\textbf{Figure 2.} $v_{\pi_j}(x_0)$ by policy-improvement round.
+\textbf{Table 1.} Portfolio choices at selected wealth levels.
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}\toprule
+Wealth & Initial & First improvement & Final\\\midrule
+$40$ & P1 & P3 & P3\\
+$100$ & P1 & P3 & P3\\
+$140$ & P1 & P4 & P3\\\bottomrule
+\end{tabular}
+\end{center}
+The initial deterministic policy selects P1 at every state. Policy evaluation uses exact transition probabilities and iterative Bellman evaluation (tolerance $10^{-12}$); greedy improvement retains the current action on ties. The policy stabilizes after four evaluation/improvement rounds. Its value at $x_0$ is $16.1648475752$, within $1.62\times10^{-9}$ of Task 1. The selected action at wealth $140$ changes between the first and final improvements; no material value discrepancy remains.
+
+\sectiontitle{Task 3. First-visit Monte Carlo control}
+All three runs start with $q_0=0$ and the initial deterministic policy P1 at every state; ties are resolved by choosing the lowest-index action. The exploring-starts run samples uniformly from all feasible $(x,a)$ pairs; the two on-policy runs start at $x_0$ with fixed $\varepsilon=.10$ and $.30$. Master seed is 20261203 (separate run seeds are master seed +1, +2 and +3). Each run uses 2,000 training episodes and checkpoints $n=(1,50,200,500,1000,2000)$. Episodes terminate on Low/High or after 24 consecutive all-down weeks. At each checkpoint, frozen policies are evaluated under the known transition law; exploration is retained for the two $\varepsilon$-greedy policies.
+\begin{center}\includegraphics[width=.74\linewidth,height=.16\textheight,keepaspectratio]{exploration_sensitivity.pdf}\end{center}
+\textbf{Figure 3.} Optimality gaps at the six checkpoints. Greedy actions at $x_0$ (first $\to$ last) are ES: P1 $\to$ P3; $\varepsilon=.10$: P1 $\to$ P3; $\varepsilon=.30$: P1 $\to$ P5. Gaps fall overall as training grows, although sample-mean updates cause fluctuations. The larger exploration rate keeps sampling alternatives and has the largest final gap here; longer training generally improves estimates.
+
+\textbf{Table 2.} Fresh-episode exit test from $x_0$ ($N=1,000$ per policy).
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Policy & Low fraction & High fraction & Mean weeks\\\midrule
+Greedy after ES & 1.000 & 0.000 & 86.30\\
+$\varepsilon$-greedy ($\varepsilon=.10$) & 1.000 & 0.000 & 111.42\\\bottomrule
+\end{tabular}
+\end{center}
+Both tested policies exited through Low in this finite test sample. The $\varepsilon$-greedy policy lasted longer on average because continued random exploration sometimes selected different portfolios; however, it did not produce a High exit in these 1,000 episodes. These empirical exit frequencies do not imply that High is unreachable; its positive-probability reachability follows from the all-up path described above.
+
+\sectiontitle{Remark}
+None.
+\end{document}

@@ -1,0 +1,16 @@
+Seed=20261203; d=10; grid=[40.0,160.0) step=5; x0=100.0; alpha=0.02; gamma=0.95; eta=1e-10
+p_up=[0.42 0.44 0.46 0.48 0.5  0.52 0.54 0.56 0.58 0.6 ]
+r_up=[0.15 0.14 0.13 0.12 0.11 0.1  0.09 0.08 0.07 0.06]
+r_down=[-0.1   -0.095 -0.09  -0.085 -0.08  -0.075 -0.07  -0.065 -0.06  -0.055]
+VI sweeps=406; v*(x0)=16.1648475745; greedy=P3: $40 S3
+PI rounds=4; v_PI(x0)=16.1648475752; greedy=P3: $40 S3; max value diff=1.62e-09
+Policy table (wealth, initial, first improved, final):
+40: P1: $40 S1; P3: $40 S3; P3: $40 S3
+60: P1: $40 S1; P3: $40 S3; P3: $40 S3
+100: P1: $40 S1; P3: $40 S3; P3: $40 S3
+140: P1: $40 S1; P4: $40 S4; P3: $40 S3
+MC checkpoints: (1, 50, 200, 500, 1000, 2000)
+Exploring starts: gaps=[0.890218, 0.815712, 0.63048, 0.767272, 0.509088, 0.484329]; greedy@x0 first/last=P1: $40 S1/P3: $40 S3
+epsilon=0.10: gaps=[1.1215, 1.098576, 0.48011, 0.400747, 0.402249, 0.286078]; greedy@x0 first/last=P1: $40 S1/P3: $40 S3
+epsilon=0.30: gaps=[1.062669, 0.840923, 0.771649, 0.878149, 0.74192, 0.587071]; greedy@x0 first/last=P1: $40 S1/P5: $20 S1+$20 S2
+Exit test N=1000; ES (low,high,mean weeks)=(1.0, 0.0, 86.301); epsilon=.10=(1.0, 0.0, 111.42)
